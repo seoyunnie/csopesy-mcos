@@ -1,14 +1,18 @@
 *      text=auto
 *.cpp  text diff=cpp
+*.h    text diff=cpp
 *.hpp  text diff=cpp
+*.jpeg binary
 *.json text
 *.md   text diff=markdown
+*.png  binary
 *.txt  text
 
-.clang-format  text
-.editorconfig  text
-.gitattributes text export-ignore
-.gitignore     text export-ignore
+.clang-format        text
+.clang-format-ignore text
+.editorconfig        text
+.gitattributes       text export-ignore
+.gitignore           text export-ignore
 
 # Overrides
 .vscode/*.json linguist-language=jsonc
