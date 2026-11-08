@@ -7,6 +7,7 @@
 *.md   text diff=markdown
 *.png  binary
 *.txt  text
+*.yaml text
 
 .clang-format        text
 .clang-format-ignore text
