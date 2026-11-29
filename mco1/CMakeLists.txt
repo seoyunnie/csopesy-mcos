@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.15...4.4)
 
 project(process-scheduler
   VERSION 1.0.0
-  # DESCRIPTION "."
+  DESCRIPTION "A program that simulates an operating system's process scheduling and CPU execution."
   LANGUAGES CXX
 )
 
