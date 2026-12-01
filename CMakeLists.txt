@@ -14,5 +14,6 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 
 add_subdirectory(mco1)
+add_subdirectory(mco2)
 add_subdirectory(mco3)
 add_subdirectory(mco4)

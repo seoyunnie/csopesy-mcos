@@ -21,6 +21,16 @@ cd ./bin
 ./process-scheduler
 ```
 
+### MO2 - Multitasking OS
+
+The source code for this project is located at [`./mco2`](./mco2). The last commit before submission is tagged by
+[`mco2-submission`](https://github.com/seoyunnie/csopesy-mcos/tree/mo2-submission).
+
+```sh
+cd ./bin
+./multitasking-os
+```
+
 ### MO3 - Marquee Console
 
 The source code for this project is located at [`./mco3`](./mco3). The last commit before submission is tagged by
