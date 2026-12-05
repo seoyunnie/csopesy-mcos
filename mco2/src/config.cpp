@@ -163,12 +163,6 @@ Config Config::load(const std::string& filename) {
                   config.min_mem_per_proc, config.max_mem_per_proc));
   }
 
-  if (config.max_mem_per_proc > config.max_overall_mem) {
-    throw std::invalid_argument(
-      std::format("max-mem-per-proc must be less than or equal to max-overall-mem, got {} and {}",
-                  config.max_mem_per_proc, config.max_overall_mem));
-  }
-
   return config;
 }
 
