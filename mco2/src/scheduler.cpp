@@ -489,11 +489,62 @@ void Scheduler::execute_one(process::Process& process, std::size_t core) {
   process.last_core = core;
 
   try {
-    if (instruction.operation == process::Operation::DECLARE) {
-      memory_manager_.touch_symbol_table(process.id);
-    } else if (instruction.operation == process::Operation::READ ||
-               instruction.operation == process::Operation::WRITE) {
-      (void)memory_manager_.read(process.id, instruction.memory_address);
+    ++process.program_counter;
+
+    switch (instruction.operation) {
+      case process::Operation::PRINT: {
+        std::string msg = instruction.message;
+
+        if (instruction.target == "__PRINT_CONCAT__") {
+          msg += std::to_string(operand_value(process, instruction.rhs));
+        }
+
+        process.logs.push_back({tick_, core, timestamp_now(), msg});
+
+        if (screened_process_name_ && process.name == *screened_process_name_) {
+          std::cout << msg << '\n' << std::flush;
+        }
+
+        break;
+      }
+      case process::Operation::DECLARE:
+        memory_manager_.touch_symbol_table(process.id);
+
+        assign_variable(process, instruction.target, instruction.value);
+
+        break;
+      case process::Operation::ADD: {
+        const std::uint32_t res = static_cast<std::uint32_t>(operand_value(process, instruction.lhs)) +
+                                  static_cast<std::uint32_t>(operand_value(process, instruction.rhs));
+
+        assign_variable(process, instruction.target, static_cast<std::uint16_t>(std::min(res, 65535u)));
+
+        break;
+      }
+      case process::Operation::SUBTRACT: {
+        const std::int32_t res = static_cast<std::int32_t>(operand_value(process, instruction.lhs)) -
+                                 static_cast<std::int32_t>(operand_value(process, instruction.rhs));
+
+        assign_variable(process, instruction.target, static_cast<std::uint16_t>(std::clamp(res, 0, 65535)));
+
+        break;
+      }
+      case process::Operation::READ:
+        assign_variable(process, instruction.target, memory_manager_.read(process.id, instruction.memory_address));
+
+        break;
+      case process::Operation::WRITE:
+        memory_manager_.write(process.id, instruction.memory_address, operand_value(process, instruction.lhs));
+
+        break;
+      case process::Operation::SLEEP:
+        process.state = process::ProcessState::BLOCKED;
+
+        process.sleep_remaining = instruction.sleep_ticks;
+
+        release_core(core);
+
+        break;
     }
   } catch (const memory::AccessViolation& violation) {
     process.access_violation_address = violation.address();
@@ -505,62 +556,6 @@ void Scheduler::execute_one(process::Process& process, std::size_t core) {
     finish(process);
 
     return;
-  }
-
-  ++process.program_counter;
-
-  switch (instruction.operation) {
-    case process::Operation::PRINT: {
-      std::string msg = instruction.message;
-
-      if (instruction.target == "__PRINT_CONCAT__") {
-        msg += std::to_string(operand_value(process, instruction.rhs));
-      }
-
-      process.logs.push_back({tick_, core, timestamp_now(), msg});
-
-      if (screened_process_name_ && process.name == *screened_process_name_) {
-        std::cout << msg << '\n' << std::flush;
-      }
-
-      break;
-    }
-    case process::Operation::DECLARE:
-      assign_variable(process, instruction.target, instruction.value);
-
-      break;
-    case process::Operation::ADD: {
-      const std::uint32_t res = static_cast<std::uint32_t>(operand_value(process, instruction.lhs)) +
-                                static_cast<std::uint32_t>(operand_value(process, instruction.rhs));
-
-      assign_variable(process, instruction.target, static_cast<std::uint16_t>(std::min(res, 65535u)));
-
-      break;
-    }
-    case process::Operation::SUBTRACT: {
-      const std::int32_t res = static_cast<std::int32_t>(operand_value(process, instruction.lhs)) -
-                               static_cast<std::int32_t>(operand_value(process, instruction.rhs));
-
-      assign_variable(process, instruction.target, static_cast<std::uint16_t>(std::clamp(res, 0, 65535)));
-
-      break;
-    }
-    case process::Operation::READ:
-      assign_variable(process, instruction.target, memory_manager_.read(process.id, instruction.memory_address));
-
-      break;
-    case process::Operation::WRITE:
-      memory_manager_.write(process.id, instruction.memory_address, operand_value(process, instruction.lhs));
-
-      break;
-    case process::Operation::SLEEP:
-      process.state = process::ProcessState::BLOCKED;
-
-      process.sleep_remaining = instruction.sleep_ticks;
-
-      release_core(core);
-
-      break;
   }
 
   if (process.state != process::ProcessState::BLOCKED && process.program_counter >= process.code.size()) {
