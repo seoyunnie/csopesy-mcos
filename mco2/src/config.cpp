@@ -15,7 +15,7 @@ namespace {
 constexpr std::uint8_t MAX_CPU_COUNT = 128;
 constexpr std::uint64_t MAX_MCO1_CONFIG_VALUE = std::uint64_t{1} << 32;
 
-constexpr std::uint32_t MIN_MCO2_CONFIG_VALUE = std::uint32_t{1} << 6;
+constexpr std::uint32_t MIN_MCO2_CONFIG_VALUE = std::uint32_t{1} << 3;
 constexpr std::uint32_t MAX_MCO2_CONFIG_VALUE = std::uint32_t{1} << 16;
 
 template <std::unsigned_integral T>
