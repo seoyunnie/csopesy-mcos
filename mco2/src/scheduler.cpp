@@ -201,23 +201,8 @@ void Scheduler::print_vmstat(std::ostream& out) const {
       << "Total CPU ticks: " << total_core_cycles_ << '\n'
       << "Num paged in: " << stats.paged_in << '\n'
       << "Num paged out: " << stats.paged_out << '\n'
-      << memory_manager_.report()
-      << "Process states:\n";
+      << memory_manager_.report();
   // clang-format on
-
-  for (const auto& process : processes_) {
-    const char* state = "Ready";
-
-    if (process->state == process::ProcessState::RUNNING) {
-      state = "Running";
-    } else if (process->state == process::ProcessState::BLOCKED) {
-      state = "Blocked";
-    } else if (process->state == process::ProcessState::FINISHED) {
-      state = "Finished";
-    }
-
-    out << "  " << process->name << "  " << state << '\n';
-  }
 }
 
 std::string Scheduler::status_report() const {
